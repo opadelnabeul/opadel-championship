@@ -95,6 +95,10 @@ nav svg{width:24px;height:24px}
 .rg{background:var(--card);border-radius:14px;padding:6px 14px 14px;font-size:15px;line-height:1.5}
 .rg h3{color:var(--or);font-size:16px;margin:18px 0 6px}.rg p{margin:6px 0}.rg ol,.rg ul{padding-left:22px;margin:6px 0}.rg li{margin:5px 0}.rg li ul{margin-top:4px}
 .rg .tw{overflow-x:auto;margin:8px 0}.rg table{border-collapse:collapse;font-size:13px;min-width:520px}.rg th,.rg td{border:1px solid var(--ln);padding:6px;text-align:left;vertical-align:top}.rg th{color:var(--or)}
+.av{position:relative;flex:none;border-radius:50%;background:#26405F;color:#F2F0E8;display:inline-grid;place-items:center;font-weight:800;overflow:hidden;letter-spacing:.02em}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row.z .av{box-shadow:0 0 0 2px var(--or)}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -158,7 +162,7 @@ function vClass(){
  <div class="bar"><label>Après la</label><select id="jsel">${opts}</select></div>
  <div class="legend"><i></i>Zone des finalistes : 8 premiers, 17 matchs joués minimum</div>
  <div class="hdr"><span>#</span><span>Joueur</span><span>Points</span></div>`;
- h+=L.map(t=>`<div class="row ${t.zone?"z":""}" data-p="${esc(t.name)}"><div class="rk">${t.rank}</div><div class="nm">${esc(t.name)}<small>${t.mj} matchs · ${t.v} V · ${t.mj-t.v} D${t.f?` · ${t.f} forfait${t.f>1?"s":""}`:""}</small></div><div class="pt">${t.pts}<small>pts</small></div></div>`).join("");
+ h+=L.map(t=>`<div class="row ${t.zone?"z":""}" data-p="${esc(t.name)}"><div class="rk">${t.rank}</div>${avatar(t.name,38)}<div class="nm">${esc(t.name)}<small>${t.mj} matchs · ${t.v} V · ${t.mj-t.v} D${t.f?` · ${t.f} forfait${t.f>1?"s":""}`:""}</small></div><div class="pt">${t.pts}<small>pts</small></div></div>`).join("");
  return h+foot();
 }
 function matchCard(items){
@@ -217,13 +221,17 @@ function vInfo(){
  <div class="legend" id="ios" style="display:none">Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».</div>`+foot();
 }
 function foot(){return `<div class="foot">Avec le soutien de<img src="${TB}" alt="tiebreak"></div>`}
+const NOPH=new Set();
+const slug=n=>String(n).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const initials=n=>String(n).trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+function avatar(n,s){const k=slug(n);const img=NOPH.has(k)?"":`<img src="photos/${k}.jpg" alt="" loading="lazy" onerror="NOPH.add('${k}');this.remove()">`;return `<span class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.38)}px">${esc(initials(n))}${img}</span>`}
 function openPlayer(name){
  const g=D.players[name];const L=standings(g,11);const t=L.find(x=>x.name==name)||{rank:"-",pts:0,mj:0,v:0};
  const ms=playerMatches(name);
  const list=ms.map(m=>{const s=m.p1.includes(name)?0:1;const me=s?m.p2:m.p1,op=s?m.p1:m.p2;const win=m.win[s]&&m.pl[s];
   const fo=!m.pl[s];const cls=fo?"F":(win?"W":"L");
   return `<div class="pm"><div class="res ${cls}">${fo?"F":(win?"V":"D")}</div><div class="i"><b>J${m.j} · ${m.man=="A"?"Aller":"Retour"}</b> avec ${esc(me.filter(n=>n!=name)[0])}<small>contre ${esc(pairName(op))}${m.score&&!fo?" · "+esc(m.score):""}${m.date?" · "+fd(m.date):""}</small></div><div class="q">${m.pts[s]}<small style="display:block;font-size:11px;color:var(--mu);font-weight:500">pts</small></div></div>`}).join("");
- $("#sp").innerHTML=`<button class="x" id="cl">✕</button><h3>${esc(name)}</h3><div style="color:var(--mu)">Groupe ${g} · ${t.rank}${t.rank==1?"er":"e"} au classement</div>
+ $("#sp").innerHTML=`<button class="x" id="cl">✕</button><div class="ph">${avatar(name,76)}<div><h3>${esc(name)}</h3><div style="color:var(--mu)">Groupe ${g} · ${t.rank}${t.rank==1?"er":"e"} au classement</div></div></div>
  <div class="stats"><div><b>${t.pts}</b><span>Points</span></div><div><b>${t.mj}</b><span>Matchs</span></div><div><b>${t.v}</b><span>Victoires</span></div><div><b>${t.mj-t.v}</b><span>Défaites</span></div></div>${list||'<div class="empty">Aucun match.</div>'}`;
  $("#sheet").classList.add("on");
 }
@@ -240,7 +248,7 @@ $("#q").addEventListener("input",e=>{
  const v=e.target.value.trim().toLowerCase();
  if(v.length<2){render();return}
  const res=Object.keys(D.players).filter(n=>n.toLowerCase().includes(v)).sort();
- $("#app").innerHTML=`<h2>Résultats de la recherche</h2>`+(res.length?res.map(n=>`<div class="row" data-p="${esc(n)}"><div class="nm">${esc(n)}<small>Groupe ${D.players[n]}</small></div></div>`).join(""):`<div class="empty">${Object.keys(D.players).length?"Aucun joueur trouvé.":"Les joueurs apparaîtront après le tirage."}</div>`);
+ $("#app").innerHTML=`<h2>Résultats de la recherche</h2>`+(res.length?res.map(n=>`<div class="row" data-p="${esc(n)}">${avatar(n,38)}<div class="nm">${esc(n)}<small>Groupe ${D.players[n]}</small></div></div>`).join(""):`<div class="empty">${Object.keys(D.players).length?"Aucun joueur trouvé.":"Les joueurs apparaîtront après le tirage."}</div>`);
 });
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();window._ip=e;const b=$("#inst");if(b)b.style.display="block"});
 window.addEventListener("online",render);window.addEventListener("offline",render);
