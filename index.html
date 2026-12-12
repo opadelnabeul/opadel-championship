@@ -177,10 +177,10 @@ function groupPairs(g){
 }
 function vGroups(){
  const has=[1,2,3].some(g=>groupPairs(g).length);
- if(!has) return `<h2>Groupes</h2><div class="jh" style="text-align:center;padding:22px 14px"><b>Les groupes seront annoncés entre le 11 et le 16 janvier 2027</b><div style="margin-top:10px;line-height:1.7">${[1,2,3].map(g=>`<b style="color:var(--or)">Groupe ${GL(g)}</b> · ${LVL[g]}`).join("<br>")}</div><div style="margin-top:8px;color:var(--mu)">12 paires par groupe, réparties selon le questionnaire de niveau.</div></div>`+foot();
+ if(!has) return `<h2>Groupes</h2><div class="jh" style="text-align:center;padding:22px 14px"><b>Les groupes seront annoncés entre le 11 et le 16 janvier 2027</b><div style="margin-top:10px;line-height:1.7">${[1,2,3].map(g=>`<b style="color:var(--or)">Groupe ${GL(g)}</b>`).join(" · ")}</div><div style="margin-top:8px;color:var(--mu)">12 paires par groupe, réparties selon le questionnaire de niveau.</div></div>`+foot();
  let h=`<h2>Groupes</h2>`;
  for(const g of [1,2,3]){const L=groupPairs(g);if(!L.length)continue;
-  h+=`<h2 style="font-size:17px;color:var(--or);margin-top:18px">Groupe ${GL(g)} <small style="color:var(--mu);font-weight:600;font-size:12.5px">· ${LVL[g]} · ${L.length} paire${L.length>1?"s":""}</small></h2>`;
+  h+=`<h2 style="font-size:17px;color:var(--or);margin-top:18px">Groupe ${GL(g)} <small style="color:var(--mu);font-weight:600;font-size:12.5px">· ${L.length} paire${L.length>1?"s":""}</small></h2>`;
   h+=L.map(p=>`<div class="row" style="cursor:default"><div class="rk">${p.n}</div><div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">${p.players.map(n=>`<div data-p="${esc(n)}" style="display:flex;align-items:center;gap:10px;cursor:pointer">${avatar(n,34)}<span class="nm" style="font-size:14.5px">${esc(n)}</span></div>`).join("")}</div></div>`).join("");
  }
  return h+foot();
